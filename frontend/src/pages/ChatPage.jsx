@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import axios from "axios";
+import { API_ENDPOINTS } from "../config/api";
 
 export default function ChatbotPage() {
   const [messages, setMessages] = useState([]); // Chat history
@@ -36,7 +37,7 @@ export default function ChatbotPage() {
     setLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:8000/api/chatbot/", {
+      const res = await axios.post(API_ENDPOINTS.CHATBOT, {
         message: input,
       });
       const botReply = { sender: "bot", text: res.data.reply };
@@ -47,7 +48,7 @@ export default function ChatbotPage() {
       if (err.response) {
         errorMsg = `Error: ${err.response.data?.detail || err.response.statusText || "Failed to get response"}`;
       } else if (err.request) {
-        errorMsg = "Cannot connect to server. Please make sure the backend is running on http://localhost:8000";
+        errorMsg = "Cannot connect to server. Please make sure the backend is running and accessible.";
       }
       const errorMessage = { sender: "bot", text: errorMsg };
       setMessages((prev) => [...prev, errorMessage]);

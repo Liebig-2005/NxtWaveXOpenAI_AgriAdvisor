@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import axios from "axios";
+import { API_ENDPOINTS } from "../config/api";
 
 export default function DiseaseScannerPage() {
   const [selectedImage, setSelectedImage] = useState(null);
@@ -145,7 +146,7 @@ export default function DiseaseScannerPage() {
 
     try {
       // Call backend API
-      const response = await axios.post("http://localhost:8000/api/scanner/", formData, {
+      const response = await axios.post(API_ENDPOINTS.SCANNER, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -178,7 +179,7 @@ export default function DiseaseScannerPage() {
         }
       } else if (error.request) {
         // Request made but no response
-        alert("Cannot connect to server. Please make sure the backend is running on http://localhost:8000");
+        alert("Cannot connect to server. Please make sure the backend is running and accessible.");
       } else {
         // Other error
         alert(`Error scanning image: ${error.message || "Unknown error"}`);
