@@ -29,27 +29,43 @@ export default function ChatbotPage() {
   }, [messages]);
 
   const sendMessage = async () => {
-    if (!input.trim()) return;
+    const messageText = input.trim();
+    if (!messageText) return;
 
-    const userMessage = { sender: "user", text: input };
+    // Save user message immediately
+    const userMessage = { sender: "user", text: messageText };
     setMessages((prev) => [...prev, userMessage]);
-    setInput("");
+    setInput(""); // Clear input immediately
     setLoading(true);
 
     try {
       const res = await axios.post(API_ENDPOINTS.CHATBOT, {
-        message: input,
+        message: messageText, // Use the saved message text
       });
-      const botReply = { sender: "bot", text: res.data.reply };
-      setMessages((prev) => [...prev, botReply]);
+      
+      // Validate response structure
+      if (res.data && res.data.reply) {
+        const botReply = { sender: "bot", text: res.data.reply };
+        setMessages((prev) => [...prev, botReply]);
+      } else {
+        throw new Error("Invalid response format from server");
+      }
     } catch (err) {
       console.error("Chatbot API error:", err);
       let errorMsg = "Error: Could not get response.";
+      
       if (err.response) {
-        errorMsg = `Error: ${err.response.data?.detail || err.response.statusText || "Failed to get response"}`;
+        // Server responded with error status
+        const errorDetail = err.response.data?.detail || err.response.data?.message || err.response.statusText;
+        errorMsg = `Error: ${errorDetail || "Failed to get response"}`;
       } else if (err.request) {
+        // Request made but no response received
         errorMsg = "Cannot connect to server. Please make sure the backend is running and accessible.";
+      } else {
+        // Error setting up the request
+        errorMsg = `Error: ${err.message || "Unknown error occurred"}`;
       }
+      
       const errorMessage = { sender: "bot", text: errorMsg };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
